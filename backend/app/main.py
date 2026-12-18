@@ -1,0 +1,41 @@
+from fastapi import FastAPI, Depends
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+
+
+app = FastAPI(
+    title="Decdocs Finder app",
+    description="App to find tech related queries"
+)
+
+@app.get("/health")
+def health_check():
+    return {
+        "status": "healthy.."
+    }
+
+@app.get("/health/db")
+def db_health_check(db: Session = Depends(get_db)):
+    result = db.execute(
+        text("SELECT version()")
+    )
+
+    return {
+        "status": "connected",
+        "database": result.scalar()
+    }
+
+@app.get("/health/pgvector")
+def pgvector_health(db: Session = Depends(get_db)):
+
+    result = db.execute(
+        text("SELECT '[1,2,3]'::vector")
+    )
+
+    return {
+        "pgvector": "enabled",
+        "test_vector": str(result.scalar())
+    }
