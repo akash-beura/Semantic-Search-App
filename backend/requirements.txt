@@ -5,3 +5,5 @@ psycopg[binary]
 pgvector
 alembic
 pydantic-settings
+python-multipart
+aiofiles

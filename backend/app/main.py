@@ -4,12 +4,14 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.api.routes.documents import router as document_router
 
 
 app = FastAPI(
     title="Decdocs Finder app",
     description="App to find tech related queries"
 )
+app.include_router(document_router)
 
 @app.get("/health")
 def health_check():
