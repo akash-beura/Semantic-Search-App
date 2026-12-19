@@ -3,22 +3,16 @@ import aiofiles
 
 from pathlib import Path
 from uuid import uuid4
-
 from fastapi import APIRouter, File, HTTPException, UploadFile
-
 from app.core.file_config import CHUNK_SIZE, MAX_FILE_SIZE
-
 from app.services.file_validator import (
     validate_extension,
     validate_mime_type,
     validate_signature,
 )
 from app.services.document_extractor import extract_document
-
-from app.exceptions.pdf_exceptions import PDFExtractionError
-
 from app.schemas.documents import DocumentUploadResponse
-
+from app.services.text_cleaner import clean_text
 
 router = APIRouter(
     prefix="/documents",
@@ -77,24 +71,14 @@ async def upload_document(file: UploadFile = File(...)):
         
         extracted_pages = extract_document(str(final_path), extension)
 
-        # Step 9: Calculate extraction metadata
-        total_pages = len(extracted_pages)
-
-        pages_with_text = sum(
-            1 for page in extracted_pages
-            if page["has_text"]
-        )
-
-        total_characters = sum(
-            len(page["text"])
-            for page in extracted_pages
-        )
-
-        print(f"Total pages/sections: {total_pages}")
-        print(f"Pages/sections with text: {pages_with_text}")
-        print(f"Total characters: {total_characters}")
+        # Step 9: Clean the extracted page content/text
+        for page in extracted_pages:
+            page["text"] = clean_text(page["text"])
+            page["has_text"] = bool(page["has_text"])
     
-    
+        # Step 10: Calculate extraction metadata
+        calculate_extraction_details(extracted_pages)
+
         # Upload and extraction succeeded
         upload_completed = True
 
@@ -116,17 +100,23 @@ async def upload_document(file: UploadFile = File(...)):
         ) from exc
 
     finally:
-
-        # Clean up incomplete uploads or failed extraction
         if not upload_completed:
-
             if temp_path:
                 temp_path.unlink(missing_ok=True)
-
             if final_path:
                 final_path.unlink(missing_ok=True)
-
         await file.close()
+
+def calculate_extraction_details(extracted_pages):
+    total_pages = len(extracted_pages)
+
+    total_characters = sum(
+            len(page["text"])
+            for page in extracted_pages
+        )
+
+    print(f"Total pages/sections: {total_pages}")
+    print(f"Total characters: {total_characters}")
 
 async def upload_file_in_chunks_and_get_size(file, temp_path):
     total_size = 0
