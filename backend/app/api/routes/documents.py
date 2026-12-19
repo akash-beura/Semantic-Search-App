@@ -12,7 +12,7 @@ from app.services.extractors.file_validator import (
 )
 from app.services.extractors.document_extractor import extract_document
 from app.schemas.documents import DocumentUploadResponse
-from app.services.text_cleaner import clean_text
+from app.services.cleaners.text_cleaner import clean_text
 
 router = APIRouter(
     prefix="/documents",
