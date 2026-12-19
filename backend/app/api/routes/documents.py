@@ -1,5 +1,6 @@
 
 import aiofiles
+from app.schemas.documents import DocumentChunk, ExtractedRecord
 
 from pathlib import Path
 from uuid import uuid4
@@ -72,8 +73,8 @@ async def upload_document(file: UploadFile = File(...)):
 
         # Step 9: Clean the extracted page content/text
         for page in extracted_pages:
-            page["text"] = clean_text(page["text"])
-            page["has_text"] = bool(page["has_text"])
+            page.text = clean_text(page.text)
+            page.has_text = bool(page.text)
     
         # Step 10: Calculate extraction metadata
         calculate_extraction_details(extracted_pages)
@@ -110,7 +111,7 @@ def calculate_extraction_details(extracted_pages):
     total_pages = len(extracted_pages)
 
     total_characters = sum(
-            len(page["text"])
+            len(page.text) 
             for page in extracted_pages
         )
 

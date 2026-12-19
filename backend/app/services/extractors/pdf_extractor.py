@@ -4,8 +4,9 @@ from app.exceptions.pdf_exceptions import (
     PasswordProtectedPDFError,
     EmptyPDFError,
 )
+from app.schemas.documents import ExtractedRecord
 
-def extract_text_from_pdf(file_path: str) -> list[dict]:
+def extract_text_from_pdf(file_path: str) -> list[ExtractedRecord]:
 
     try:
         with pymupdf.open(file_path) as document:
@@ -22,12 +23,11 @@ def extract_text_from_pdf(file_path: str) -> list[dict]:
             
             for page_no, page in enumerate(document, start=1):
                 text = page.get_text("text").strip()
-
-                extracted_pages.append(({
-                    "page_number": page_no,
-                    "text": text,
-                    "has_text": bool(text)
-                }))
+                extracted_pages.append(ExtractedRecord(
+                    page_number=page_no,
+                    text=text,
+                    has_text=bool(text)
+                ))
             return extracted_pages
     except (
         PasswordProtectedPDFError,
