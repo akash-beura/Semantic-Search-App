@@ -14,6 +14,7 @@ from app.services.extractors.file_validator import (
 from app.services.extractors.document_extractor import extract_document
 from app.schemas.documents import DocumentUploadResponse
 from app.services.cleaners.text_cleaner import clean_text
+from app.services.chunkers.chunk_service import create_document_chunks
 
 router = APIRouter(
     prefix="/documents",
@@ -79,6 +80,16 @@ async def upload_document(file: UploadFile = File(...)):
         # Step 10: Calculate extraction metadata
         calculate_extraction_details(extracted_pages)
 
+        # Step 12: Generate chunks with metadata
+        document_chunks = create_document_chunks(
+            extracted_pages=extracted_pages,
+            document_id=file_id,
+            source=file.filename or "unnamed",
+        )
+
+        for chunk in document_chunks:
+            print(f"{chunk.chunk_index} - {chunk.source} - {chunk.page_number}")
+
         # Upload and extraction succeeded
         upload_completed = True
 
@@ -86,7 +97,8 @@ async def upload_document(file: UploadFile = File(...)):
             filename=file.filename or "unnamed",
             stored_filename=stored_filename,
             status="uploaded",
-            message="File uploaded and PDF text extracted successfully"
+            message="Document uploaded, extracted and chunked successfully",
+            total_chunks=len(document_chunks),
         )
 
     except HTTPException:

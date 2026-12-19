@@ -4,7 +4,7 @@ from app.services.chunkers.recursive_text_chunker import chunk_text
 
 
 def create_document_chunks(
-    extracted_records: list[ExtractedRecord],
+    extracted_pages: list[ExtractedRecord],
     document_id: UUID,
     source: str,
     chunk_size: int = 1000,
@@ -14,8 +14,7 @@ def create_document_chunks(
     document_chunks = []
     chunk_index = 0
 
-    for record in extracted_records:
-        
+    for record in extracted_pages:
         if not record.text.strip():
             continue
 
