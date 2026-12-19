@@ -8,7 +8,7 @@ class DocumentUploadResponse(BaseModel):
     message: str
 
 
-class ExtractedRecord(BaseModel):
+class ExtractedPage(BaseModel):
     page_number: int | None = None
     text: str
     has_text: bool

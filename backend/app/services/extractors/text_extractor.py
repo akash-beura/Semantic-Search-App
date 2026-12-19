@@ -1,8 +1,8 @@
 from pathlib import Path
-from app.schemas.documents import ExtractedRecord
+from app.schemas.documents import ExtractedPage
 
 
-def extract_text_from_txt(file_path: str) -> list[ExtractedRecord]:
+def extract_text_from_txt(file_path: str) -> list[ExtractedPage]:
     path = Path(file_path)
     try:
         with path.open(
@@ -11,7 +11,7 @@ def extract_text_from_txt(file_path: str) -> list[ExtractedRecord]:
         ) as file:
             content = file.read()
 
-        return [ExtractedRecord(
+        return [ExtractedPage(
             page_number=None,
             text=content,
             has_text=bool(content.strip())

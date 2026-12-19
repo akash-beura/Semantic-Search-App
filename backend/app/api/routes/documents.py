@@ -1,6 +1,6 @@
 
 import aiofiles
-from app.schemas.documents import DocumentChunk, ExtractedRecord
+from app.schemas.documents import DocumentChunk, ExtractedPage
 
 from pathlib import Path
 from uuid import uuid4

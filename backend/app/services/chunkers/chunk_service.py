@@ -1,10 +1,10 @@
-from app.schemas.documents import DocumentChunk, ExtractedRecord
+from app.schemas.documents import DocumentChunk, ExtractedPage
 from uuid import UUID
 from app.services.chunkers.recursive_text_chunker import chunk_text
 
 
 def create_document_chunks(
-    extracted_pages: list[ExtractedRecord],
+    extracted_pages: list[ExtractedPage],
     document_id: UUID,
     source: str,
     chunk_size: int = 1000,

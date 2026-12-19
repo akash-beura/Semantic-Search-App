@@ -1,8 +1,8 @@
 from docx import Document
-from app.schemas.documents import ExtractedRecord
+from app.schemas.documents import ExtractedPage
 
 
-def extract_text_from_docx(file_path: str) -> list[ExtractedRecord]:
+def extract_text_from_docx(file_path: str) -> list[ExtractedPage]:
     document = Document(file_path)
     extracted_content = []
     # Extract paragraphs
@@ -10,7 +10,7 @@ def extract_text_from_docx(file_path: str) -> list[ExtractedRecord]:
     # Extract tables
     process_tables(document, extracted_content)
     return [
-        ExtractedRecord(
+        ExtractedPage(
             page_number=None,
             text="\n".join(extracted_content),
             has_text=bool(extracted_content)
