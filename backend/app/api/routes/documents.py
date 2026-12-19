@@ -1,20 +1,24 @@
 
+import aiofiles
+
 from pathlib import Path
 from uuid import uuid4
 
-import aiofiles
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
-from app.core.file_config import (
-    CHUNK_SIZE,
-    MAX_FILE_SIZE
-)
+from app.core.file_config import CHUNK_SIZE, MAX_FILE_SIZE
+
 from app.services.file_validator import (
     validate_extension,
     validate_mime_type,
-    validate_signature
+    validate_signature,
 )
+from app.services.document_extractor import extract_document
+
+from app.exceptions.pdf_exceptions import PDFExtractionError
+
 from app.schemas.documents import DocumentUploadResponse
+
 
 router = APIRouter(
     prefix="/documents",
@@ -33,15 +37,20 @@ async def upload_document(file: UploadFile = File(...)):
     file_id = uuid4()
 
     temp_path = None
+    final_path = None
+    upload_completed = False
 
     try:
         # Step 1: Validate extension
         extension = await validate_extension(file)
+
         # Step 2: Validate declared MIME type
         await validate_mime_type(file, extension)
-        # Step 3: Inspect actual file content
+
+        # Step 3: Validate actual file signature
         header = await file.read(4)
         await file.seek(0)
+
         validate_signature(header, extension)
 
         # Step 4: Prepare storage
@@ -51,22 +60,9 @@ async def upload_document(file: UploadFile = File(...)):
 
         temp_path = UPLOAD_DIR / f"{file_id}.part"
         final_path = UPLOAD_DIR / stored_filename
-        total_size = 0
 
         # Step 5: Stream upload with size restriction
-        async with aiofiles.open(temp_path, "wb") as destination:
-            while True:
-                chunk = await file.read(CHUNK_SIZE)
-                if not chunk:
-                    break
-                total_size += len(chunk)
-                if total_size > MAX_FILE_SIZE:
-                    raise HTTPException(
-                        status_code=413,
-                        detail="Maximum file size is 10 MB"
-                    )
-                await destination.write(chunk)
-
+        total_size = await upload_file_in_chunks_and_get_size(file, temp_path)
         # Step 6: Reject empty documents
         if total_size == 0:
             raise HTTPException(
@@ -74,29 +70,76 @@ async def upload_document(file: UploadFile = File(...)):
                 detail="Uploaded file is empty"
             )
 
-        # Step 7: Move completed upload to final location
+        # Step 7: Move completed upload
         temp_path.replace(final_path)
+
+        # Step 8: Extract PDF text
+        
+        extracted_pages = extract_document(str(final_path), extension)
+
+        # Step 9: Calculate extraction metadata
+        total_pages = len(extracted_pages)
+
+        pages_with_text = sum(
+            1 for page in extracted_pages
+            if page["has_text"]
+        )
+
+        total_characters = sum(
+            len(page["text"])
+            for page in extracted_pages
+        )
+
+        print(f"Total pages/sections: {total_pages}")
+        print(f"Pages/sections with text: {pages_with_text}")
+        print(f"Total characters: {total_characters}")
+    
+    
+        # Upload and extraction succeeded
+        upload_completed = True
 
         return DocumentUploadResponse(
             filename=file.filename or "unnamed",
             stored_filename=stored_filename,
             status="uploaded",
-            message="File uploaded successfully"
+            message="File uploaded and PDF text extracted successfully"
         )
 
     except HTTPException:
-        if temp_path:
-            temp_path.unlink(missing_ok=True)
         raise
 
-    except Exception:
-        if temp_path:
-            temp_path.unlink(missing_ok=True)
-
+    except Exception as exc:
+        print(exc)
         raise HTTPException(
             status_code=500,
             detail="Failed to upload document"
-        )
+        ) from exc
 
     finally:
+
+        # Clean up incomplete uploads or failed extraction
+        if not upload_completed:
+
+            if temp_path:
+                temp_path.unlink(missing_ok=True)
+
+            if final_path:
+                final_path.unlink(missing_ok=True)
+
         await file.close()
+
+async def upload_file_in_chunks_and_get_size(file, temp_path):
+    total_size = 0
+    async with aiofiles.open(temp_path, "wb") as destination:
+        while True:
+            chunk = await file.read(CHUNK_SIZE)
+            if not chunk:
+                break
+            total_size += len(chunk)
+            if total_size > MAX_FILE_SIZE:
+                raise HTTPException(
+                        status_code=413,
+                        detail="Maximum file size is 10 MB"
+                    )
+            await destination.write(chunk)
+    return total_size
