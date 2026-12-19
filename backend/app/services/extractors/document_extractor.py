@@ -1,7 +1,6 @@
-
-from app.services.pdf_extractor import extract_text_from_pdf
-from app.services.docx_extractor import extract_text_from_docx
-from app.services.text_extractor import extract_text_from_txt
+from app.services.extractors.pdf_extractor import extract_text_from_pdf
+from app.services.extractors.docx_extractor import extract_text_from_docx
+from app.services.extractors.text_extractor import extract_text_from_txt
 
 
 def extract_document(file_path: str, extension: str) -> list[dict]:

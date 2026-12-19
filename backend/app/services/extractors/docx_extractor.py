@@ -1,9 +1,7 @@
-
 from docx import Document
-from pathlib import Path
 
 
-def extract_text_from_docx(file_path: str) -> str:
+def extract_text_from_docx(file_path: str) -> list[dict]:
     document = Document(file_path)
     extracted_content = []
     # Extract paragraphs
@@ -11,12 +9,12 @@ def extract_text_from_docx(file_path: str) -> str:
     # Extract tables
     process_tables(document, extracted_content)
     return [
-    {
-        "page_number": None,
-        "text": "\n".join(extracted_content),
-        "has_text": bool(extracted_content)
-    }
-]
+        {
+            "page_number": None,
+            "text": "\n".join(extracted_content),
+            "has_text": bool(extracted_content)
+        }
+    ]
 
 def process_tables(document, extracted_content):
     for table in document.tables:

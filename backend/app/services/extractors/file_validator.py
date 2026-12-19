@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 from fastapi import HTTPException, UploadFile
@@ -57,4 +56,3 @@ def validate_signature(header: bytes, extension: str) -> None:
             status_code=415,
             detail="File content does not match its extension"
         )
-

@@ -16,7 +16,7 @@ def extract_text_from_pdf(file_path: str) -> list[dict]:
 
             if document.page_count == 0:
                 raise EmptyPDFError(
-                    "pDf has zeoo pages"
+                    "PDF has zero pages"
                 )
             extracted_pages = []
             
@@ -38,4 +38,3 @@ def extract_text_from_pdf(file_path: str) -> list[dict]:
         raise InvalidPDFError(
             "An unexpected error occurred while processing the PDF."
         ) from exc
-    

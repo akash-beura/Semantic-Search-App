@@ -5,12 +5,12 @@ from pathlib import Path
 from uuid import uuid4
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from app.core.file_config import CHUNK_SIZE, MAX_FILE_SIZE
-from app.services.file_validator import (
+from app.services.extractors.file_validator import (
     validate_extension,
     validate_mime_type,
     validate_signature,
 )
-from app.services.document_extractor import extract_document
+from app.services.extractors.document_extractor import extract_document
 from app.schemas.documents import DocumentUploadResponse
 from app.services.text_cleaner import clean_text
 
@@ -67,8 +67,7 @@ async def upload_document(file: UploadFile = File(...)):
         # Step 7: Move completed upload
         temp_path.replace(final_path)
 
-        # Step 8: Extract PDF text
-        
+        # Step 8: Extract document text
         extracted_pages = extract_document(str(final_path), extension)
 
         # Step 9: Clean the extracted page content/text
