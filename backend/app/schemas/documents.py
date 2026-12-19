@@ -6,6 +6,7 @@ class DocumentUploadResponse(BaseModel):
     stored_filename: str
     status: str
     message: str
+    total_chunks: int
 
 
 class ExtractedPage(BaseModel):

@@ -1,4 +1,7 @@
-class PDFExtractionError(Exception):
+from app.exceptions.extraction_exceptions import DocumentExtractionError
+
+
+class PDFExtractionError(DocumentExtractionError):
     """Base exception for PDF extraction errors."""
 
 

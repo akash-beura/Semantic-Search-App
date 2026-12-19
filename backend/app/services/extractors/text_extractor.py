@@ -1,4 +1,5 @@
 from pathlib import Path
+from app.exceptions.extraction_exceptions import DocumentExtractionError
 from app.schemas.documents import ExtractedPage
 
 
@@ -18,6 +19,6 @@ def extract_text_from_txt(file_path: str) -> list[ExtractedPage]:
         )]
 
     except UnicodeDecodeError as exc:
-        raise ValueError(
+        raise DocumentExtractionError(
             "TXT file contains unsupported character encoding."
         ) from exc

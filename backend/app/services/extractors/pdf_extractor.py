@@ -36,5 +36,5 @@ def extract_text_from_pdf(file_path: str) -> list[ExtractedPage]:
         raise
     except Exception as exc:
         raise InvalidPDFError(
-            "An unexpected error occurred while processing the PDF."
+            "The PDF is invalid or corrupted."
         ) from exc

@@ -1,9 +1,15 @@
 from docx import Document
+from app.exceptions.extraction_exceptions import DocumentExtractionError
 from app.schemas.documents import ExtractedPage
 
 
 def extract_text_from_docx(file_path: str) -> list[ExtractedPage]:
-    document = Document(file_path)
+    try:
+        document = Document(file_path)
+    except Exception as exc:
+        raise DocumentExtractionError(
+            "The DOCX file is invalid or corrupted."
+        ) from exc
     extracted_content = []
     # Extract paragraphs
     process_paragraph(document, extracted_content)
