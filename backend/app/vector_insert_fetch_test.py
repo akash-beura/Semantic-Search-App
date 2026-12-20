@@ -1,7 +1,7 @@
 from sqlalchemy import select
 
 from app.database import SessionLocal
-from app.models import Document, DocumentChunk
+from app.models import Document, DocumentChunkRecord
 
 
 # Create a 768-dimensional vector
@@ -17,7 +17,7 @@ with SessionLocal() as db:
     )
 
     document.chunks.append(
-        DocumentChunk(
+        DocumentChunkRecord(
             chunk_index=0,
             content="Spring Boot is a Java framework",
             chunk_metadata={"topic": "Spring Boot"},
@@ -31,7 +31,7 @@ with SessionLocal() as db:
     print("Vector inserted successfully!")
 
     # Retrieve vectors
-    chunks = db.scalars(select(DocumentChunk)).all()
+    chunks = db.scalars(select(DocumentChunkRecord)).all()
 
     for chunk in chunks:
         print(chunk.content)

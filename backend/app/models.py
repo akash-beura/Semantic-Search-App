@@ -7,7 +7,8 @@ from sqlalchemy import (
     Text,
     Integer,
     DateTime,
-    ForeignKey
+    ForeignKey,
+    UniqueConstraint
 )
 
 from sqlalchemy.dialects.postgresql import UUID, JSONB
@@ -40,16 +41,23 @@ class Document(Base):
         default=lambda: datetime.now(timezone.utc)
     )
 
-    chunks: Mapped[list["DocumentChunk"]] = relationship(
+    chunks: Mapped[list["DocumentChunkRecord"]] = relationship(
         back_populates="document",
         cascade="all, delete-orphan"
     )
 
 
-class DocumentChunk(Base):
+class DocumentChunkRecord(Base):
 
     __tablename__ = "document_chunks"
 
+    __table_args__ =(
+        UniqueConstraint(
+            "document_id",
+            "chunk_index",
+            name = "uq_document_chunk_index"
+        ),
+    )
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
@@ -69,6 +77,12 @@ class DocumentChunk(Base):
         "metadata",
         JSONB,
         default=dict
+    )
+    
+    embedding_model: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+        default="nomic-embed-text"
     )
 
     embedding: Mapped[list[float]] = mapped_column(
