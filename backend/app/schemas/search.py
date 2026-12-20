@@ -5,7 +5,8 @@ class SearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=2000)
     top_k: int = Field(default=5, ge=1, le=50)
     document_id: UUID | None = None
-
+    page_number: int | None = Field(default=None, ge=1)
+    source: str | None = Field(default=None, min_length=1)
 
 class SearchResult(BaseModel):
     chunk_id: UUID

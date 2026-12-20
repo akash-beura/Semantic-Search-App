@@ -12,7 +12,9 @@ from app.services.embeddings.embeeding_service import (
 )
 
 def semantic_search(db: Session, query: str, top_k:int = 5,
-                    document_id: UUID | None = None) -> list[SearchResult]:
+                    document_id: UUID | None = None,
+                    page_number: int | None = None,
+                    source: str | None = None) -> list[SearchResult]:
     query = query.strip()
     #1.generate embeing
     query_embedding = generate_embedding(query)
@@ -23,6 +25,17 @@ def semantic_search(db: Session, query: str, top_k:int = 5,
     if document_id is not None:
         filters.append(
             DocumentChunkRecord.document_id == document_id
+        )
+    if page_number is not None:
+        filters.append(
+            DocumentChunkRecord.chunk_metadata["page_number"].as_integer()
+            == page_number
+        )
+
+    if source is not None:
+        filters.append(
+            DocumentChunkRecord.chunk_metadata["source"].as_string()
+            == source
         )
 
     #2. calculate cosing distance
