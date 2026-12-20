@@ -65,3 +65,11 @@ def embed_document_chunks_batch(chunks: list[DocumentChunk]) -> list[EmbeddedDoc
         return embedded_chunks
     except Exception:
         raise
+
+def generate_query_embs(query: str) -> list[float]:
+    
+    if not query or not query.strip():
+        raise ValueError("invalid query...")
+    
+    return generate_embedding(query.strip())
+    

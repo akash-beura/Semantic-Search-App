@@ -21,6 +21,8 @@ from app.services.cleaners.text_cleaner import clean_text
 from app.services.chunkers.chunk_service import create_document_chunks
 from app.services.embeddings.embeeding_service import embed_document_chunks_batch
 from app.services.persistence.persistence_service import persist_document
+from app.schemas.search import SearchRequest, SearchResponse
+from app.services.search.search_service import semantic_search
 
 logger = logging.getLogger(__name__)
 
@@ -92,8 +94,31 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
             final_path.unlink(missing_ok=True)
         await file.close()
 
+@router.post(
+    "/search",
+    response_model=SearchResponse
+)
+def search_documents(request: SearchRequest, db: Session = Depends(get_db)):
+    query = request.query.strip()
+    if not query:
+        raise HTTPException(
+            status_code=422,
+            detail="Query must not be blank"
+        )
+    try:
+        results = semantic_search(db=db, query=query, top_k=request.top_k, document_id=request.document_id)
+    except Exception as exc:
+        logger.exception("Failed to search documents")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to search documents"
+        ) from exc
 
-
+    return SearchResponse(
+        query=query,
+        total_results=len(results),
+        results=results,
+    )
 
 async def validate_upload(file: UploadFile) -> str:
     """Validate the extension, MIME type and signature. Return the extension."""
