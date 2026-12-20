@@ -22,3 +22,5 @@ class DocumentChunk(BaseModel):
     source: str
     content: str
 
+class EmbeddedDocumentChunk(DocumentChunk):
+    embedding: list[float]
