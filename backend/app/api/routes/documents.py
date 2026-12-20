@@ -122,8 +122,8 @@ def search_documents(request: SearchRequest, db: Session = Depends(get_db)):
 
     return SearchResponse(
         query=query,
-        total_results=len(results),
-        results=results,
+        total_results=len(result),
+        results=result,
     )
 
 async def validate_upload(file: UploadFile) -> str:
