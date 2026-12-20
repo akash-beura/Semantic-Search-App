@@ -106,7 +106,13 @@ def search_documents(request: SearchRequest, db: Session = Depends(get_db)):
             detail="Query must not be blank"
         )
     try:
-        results = semantic_search(db=db, query=query, top_k=request.top_k, document_id=request.document_id)
+        result = semantic_search(
+            db = db,
+            query=query,
+            top_k=request.top_k,
+            page_number=request.page_number,
+            source=request.source
+        )
     except Exception as exc:
         logger.exception("Failed to search documents")
         raise HTTPException(
