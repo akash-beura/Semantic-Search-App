@@ -38,6 +38,8 @@ def semantic_search(db: Session, query: str, top_k:int = 5,
             == source
         )
 
+    similarity_threshold = 0.70
+
     #2. calculate cosing distance
     cosine_distance = DocumentChunkRecord.embedding.cosine_distance(query_embedding)
 
@@ -49,7 +51,8 @@ def semantic_search(db: Session, query: str, top_k:int = 5,
             cosine_distance.label("cosine_distance"),
         )
         .join(Document, Document.id == DocumentChunkRecord.document_id)
-        .where(*filters)
+        .where(*filters,
+               cosine_distance <= 1-similarity_threshold)
         .order_by(cosine_distance.asc())
         .limit(top_k)
     )
