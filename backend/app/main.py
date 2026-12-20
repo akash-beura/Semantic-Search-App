@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Depends
+from fastapi.staticfiles import StaticFiles
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -41,3 +44,7 @@ def pgvector_health(db: Session = Depends(get_db)):
         "pgvector": "enabled",
         "test_vector": str(result.scalar())
     }
+
+# Mounted last so it doesn't shadow the API routes above
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

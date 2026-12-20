@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevDocs Finder</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main>
+    <h1>DevDocs Finder</h1>
+
+    <section>
+      <h2>Upload a document</h2>
+      <form id="upload-form">
+        <input id="file" type="file" accept=".pdf,.docx,.txt" required>
+        <button>Upload</button>
+      </form>
+      <p class="hint">PDF, DOCX or TXT, up to 10 MB.</p>
+      <p id="upload-status" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Search</h2>
+      <form id="search-form">
+        <input id="query" type="search" placeholder="Ask a question about your documents" maxlength="2000" required>
+        <button>Search</button>
+        <fieldset>
+          <label>Results <input id="top-k" type="number" min="1" max="50" value="5" required></label>
+          <label>Page <input id="page-number" type="number" min="1" placeholder="any"></label>
+          <label>Filename <input id="source" type="text" placeholder="exact name, or blank"></label>
+        </fieldset>
+      </form>
+      <p id="search-status" role="status"></p>
+      <ol id="results"></ol>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

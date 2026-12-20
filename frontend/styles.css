@@ -1,0 +1,15 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
+body { margin: 0; }
+main { max-width: 46rem; margin: 0 auto; padding: 1.5rem; }
+section { margin-bottom: 2.5rem; }
+form { display: flex; flex-wrap: wrap; gap: .5rem; }
+input, button { font: inherit; padding: .4rem .6rem; }
+#query, #file { flex: 1; min-width: 12rem; }
+fieldset { display: flex; flex-wrap: wrap; gap: 1rem; width: 100%; margin: 0; padding: 0; border: 0; }
+fieldset input[type="number"] { width: 5rem; }
+.hint, .meta { opacity: .7; font-size: .9rem; }
+.error { color: #d33; }
+#results { padding: 0; list-style: none; }
+#results li { border: 1px solid #8886; border-radius: .5rem; padding: 1rem; margin-bottom: .75rem; }
+#results h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+#results p:last-child { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 0; }
