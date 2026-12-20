@@ -9,7 +9,7 @@ from app.schemas.documents import (
 
 load_dotenv()
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "nomic-embed-text")
-EMBEDDING_DIMENSIONS= os.getenv("EMBEDDING_DIMENSIONS", 768)
+EMBEDDING_DIMENSIONS = int(os.getenv("EMBEDDING_DIMENSIONS", "768"))
 
 
 def generate_embedding(text: str) -> list[float]:
@@ -48,7 +48,8 @@ def embed_document_chunks_batch(chunks: list[DocumentChunk]) -> list[EmbeddedDoc
     try:
         response = ollama.embed(
             model=EMBEDDING_MODEL,
-            dimensions=EMBEDDING_DIMENSIONS
+            dimensions=EMBEDDING_DIMENSIONS,
+            input=texts
         )
 
         embeddings = response.embeddings
@@ -58,12 +59,9 @@ def embed_document_chunks_batch(chunks: list[DocumentChunk]) -> list[EmbeddedDoc
                 "Number of embeddings does not match number of chunks"
             )
 
-        embedded_chunks = []
-
-        for chunk, embedding in zip(chunks, embeddings):
-            embedded_chunks.append(**chunk.model_dump(),
-                                    embedding = embedding)
-            
+        embedded_chunks = [EmbeddedDocumentChunk(**chunk.model_dump(), embedding=embedding) 
+                           for chunk, embedding in zip(chunks, response.embeddings)]
+           
         return embedded_chunks
     except Exception:
         raise

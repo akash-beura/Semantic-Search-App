@@ -4,10 +4,11 @@ import logging
 import aiofiles
 from app.exceptions.extraction_exceptions import DocumentExtractionError
 from app.schemas.documents import DocumentChunk, ExtractedPage
-
+from sqlalchemy.orm import Session
+from app.database import get_db
 from pathlib import Path
 from uuid import UUID, uuid4
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, HTTPException, UploadFile, Depends
 from app.core.file_config import CHUNK_SIZE, MAX_FILE_SIZE
 from app.services.extractors.file_validator import (
     validate_extension,
@@ -18,6 +19,8 @@ from app.services.extractors.document_extractor import extract_document
 from app.schemas.documents import DocumentUploadResponse
 from app.services.cleaners.text_cleaner import clean_text
 from app.services.chunkers.chunk_service import create_document_chunks
+from app.services.embeddings.embeeding_service import embed_document_chunks_batch
+from app.services.persistence.persistence_service import persist_document
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +36,7 @@ UPLOAD_DIR = Path("storage/uploads")
     "/upload",
     response_model=DocumentUploadResponse
 )
-async def upload_document(file: UploadFile = File(...)):
+async def upload_document(file: UploadFile = File(...), db: Session = Depends(get_db)):
 
     file_id = uuid4()
 
@@ -51,6 +54,13 @@ async def upload_document(file: UploadFile = File(...)):
         document_chunks = process_document(
             final_path, extension, file_id, file.filename or "unnamed"
         )
+
+        # Step 9: Create Embeddings
+        embedded_document_chunks = embed_document_chunks_batch(document_chunks)
+
+        #step 10 persistence
+        persist_document(db=db, document_id=file_id, filename=file.filename,
+                         content_type=file.content_type, chunks=embedded_document_chunks)
 
         # Upload and extraction succeeded
         upload_completed = True
@@ -81,6 +91,9 @@ async def upload_document(file: UploadFile = File(...)):
         if not upload_completed and final_path:
             final_path.unlink(missing_ok=True)
         await file.close()
+
+
+
 
 async def validate_upload(file: UploadFile) -> str:
     """Validate the extension, MIME type and signature. Return the extension."""
