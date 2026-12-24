@@ -4,7 +4,8 @@ from app.schemas.search import SearchResult
 from app.services.context.token_counter import count_tokens
 
 DEFAULT_MAX_CONTEXT_TOKENS = 4000
-def build_context(search_results: list[SearchResult], token_budget: int = DEFAULT_MAX_CONTEXT_TOKENS) -> ContextBuilderResult:
+def build_context(search_results: list[SearchResult],
+                   token_budget: int = DEFAULT_MAX_CONTEXT_TOKENS) -> ContextBuilderResult:
     """
     So we;re building this to prepare the context string for the LLM result geenration
     
