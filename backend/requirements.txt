@@ -11,3 +11,5 @@ pymupdf
 langchain-text-splitters
 ollama
 python-docx
+numpy
+transformers
