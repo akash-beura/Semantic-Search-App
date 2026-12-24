@@ -4,7 +4,7 @@ from app.schemas.search import SearchResult
 from app.services.context.token_counter import count_tokens
 
 DEFAULT_MAX_CONTEXT_TOKENS = 4000
-def build_context(search_results: list[SearchResult]) -> ContextBuilderResult:
+def build_context(search_results: list[SearchResult], token_budget: int = DEFAULT_MAX_CONTEXT_TOKENS) -> ContextBuilderResult:
     """
     So we;re building this to prepare the context string for the LLM result geenration
     
@@ -28,12 +28,20 @@ def build_context(search_results: list[SearchResult]) -> ContextBuilderResult:
         total_context = context_parts + [current_context]
         total_context_content = "\n\n".join(total_context)
 
-        if count_tokens(total_context_content) > DEFAULT_MAX_CONTEXT_TOKENS:
+        if count_tokens(total_context_content) > token_budget:
             continue
 
         context_parts.append(current_context)
         sources.append(
-            ContextSource(**result.model_dump())
+            ContextSource(
+                chunk_id=result.chunk_id,
+                document_id=result.document_id,
+                filename=result.filename,
+                chunk_index=result.chunk_index,
+                page_number=result.page_number,
+                source=result.source,
+                cosine_similarity=result.cosine_similarity,
+            )
         )
     return ContextBuilderResult(
         context = "\n\n".join(context_parts),
