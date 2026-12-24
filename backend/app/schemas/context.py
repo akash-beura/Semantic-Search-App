@@ -10,8 +10,19 @@ class ContextSource(BaseModel):
     source: str
     cosine_similarity: float
 
+class ContextStats(BaseModel):
+    retrieved_chunks: int
+    included_chunks: int
+    skipped_empty_chunks: int
+    skipped_token_budget: int
+    context_tokens: int
+    token_budget: int
+    budget_utilization: float
+
 class ContextBuilderResult(BaseModel):
     context: str
     sources: list[ContextSource]
     total_chunks: int
+    stats: ContextStats
+
 
