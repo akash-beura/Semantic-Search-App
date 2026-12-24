@@ -12,8 +12,10 @@ def order_context_chunks(search_results: list[SearchResult],
             key = lambda result: result.cosine_similarity,
             reverse=True
         )
-    else:
+    if strategy == "relevance_asc":
         return sorted(
             search_results,
             key = lambda result: result.cosine_similarity
         )
+    
+    raise ValueError(f"Unsupported ordering strategy: {strategy}")
