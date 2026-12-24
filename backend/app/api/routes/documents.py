@@ -110,7 +110,7 @@ def search_documents(request: SearchRequest, db: Session = Depends(get_db)):
             db = db,
             query=query,
             top_k=request.top_k,
-            document_id=request.document_id
+            document_id=request.document_id,
             page_number=request.page_number,
             source=request.source
         )

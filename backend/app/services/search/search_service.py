@@ -57,7 +57,7 @@ def semantic_search(db: Session, query: str, top_k:int = 5,
 
     rows = db.execute(statement).all()
     if rows:
-        rows = remove_semantic_duplicates(rows, 0.75)
+        rows = remove_semantic_duplicates(rows, 0.95)
 
     results = []
     for chunk, document, distance in rows:
