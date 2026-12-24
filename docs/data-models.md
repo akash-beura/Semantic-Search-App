@@ -221,7 +221,7 @@ Appears to identify a chunk used in the context, so an answer can cite it. All i
 
 ## Settings
 
-`Settings` reads `backend/.env` and ignores keys it doesn't define.
+`Settings` reads `backend/.env` and ignores keys it doesn't define. Variables already set in the shell take precedence.
 
 | Field | Type | Notes |
 |---|---|---|

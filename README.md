@@ -71,7 +71,7 @@ uvicorn app.main:app --reload
 
 ## Configuration
 
-Environment variables, read from `backend/.env`:
+Environment variables, read from `backend/.env`. Variables already set in your shell take precedence.
 
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
@@ -79,7 +79,7 @@ Environment variables, read from `backend/.env`:
 | `EMBEDDING_MODEL` | No | `nomic-embed-text` | Ollama model |
 | `EMBEDDING_DIMENSIONS` | No | `768` | Expected vector length |
 
-If you change the model, upload your documents again: search ignores chunks made by a different model. A model with a different vector length also needs a migration, because the database column is fixed at 768.
+If you change the model, upload your documents again: search ignores chunks made by a different model. A model with a different vector length also needs a new `EMBEDDING_DIMENSIONS` value, a change to `Vector(768)` in `models.py`, and a migration.
 
 These settings are in the code:
 
@@ -120,10 +120,10 @@ curl -F "file=@guide.pdf;type=application/pdf" http://localhost:8000/documents/u
 
 | Status | Reason |
 |---|---|
-| `400` | The file is empty |
+| `400` | The TXT file is empty (an empty PDF or DOCX returns `415`) |
 | `413` | The file is larger than 10 MB |
 | `415` | Unsupported extension, or the MIME type or content doesn't match it |
-| `422` | No file was sent, or its text can't be read: corrupted, password-protected, or a TXT file that isn't UTF-8 |
+| `422` | No file was sent, or its text can't be read: a corrupted file, a password-protected PDF, or a TXT file that isn't UTF-8 |
 | `500` | Any other failure, such as Ollama or the database being unavailable |
 
 ### Search
@@ -165,7 +165,7 @@ curl http://localhost:8000/documents/search \
 }
 ```
 
-An empty `results` list means nothing reached the minimum similarity. Invalid or blank queries return `422`; other failures return `500`.
+An empty `results` list means no chunk matched the filters and reached the minimum similarity. Invalid or blank queries return `422`; other failures return `500`.
 
 ## How it works
 
@@ -236,13 +236,14 @@ Upload, search and the web page are implemented. A **context builder**, which wo
 
 - There is no authentication, so don't expose the app publicly as it is.
 - There are no endpoints to list or delete documents.
-- There is no OCR. A scanned PDF uploads successfully but produces no chunks, so it can't be found.
+- There is no OCR. A file with no extractable text, such as a scanned PDF, uploads successfully with `total_chunks: 0` and can't be found.
 - In DOCX files, all table text is placed after the paragraphs, not in its original position.
 - Uploading the same file twice creates two documents.
+- Uploaded files in `backend/storage/uploads/` are not ignored by Git, so take care not to commit them.
 - The web page can filter by page and filename, but not by document ID.
 - There is no automated test suite. `backend/app/vector_insert_fetch_test.py` is a manual script that **inserts a sample row** into the configured database.
 
 ## Further documentation
 
 - [Data models, schemas and DTOs](docs/data-models.md)
-- [Milestone 5: vector indexing and optimisation](docs/milestone-5-vector-indexing.md), a hands-on guide. The benchmark scripts it describes aren't in the repo.
+- [Milestone 5: vector indexing and optimisation](docs/milestone-5-vector-indexing.md), a hands-on guide. Skip its index migration (Part 4.2), which already exists as `73ee88d6e9e0`. Its benchmark scripts, `models.py` change and `ef_search` tuning aren't in the repo.
