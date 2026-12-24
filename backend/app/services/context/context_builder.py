@@ -6,12 +6,13 @@ from app.services.context.token_counter import count_tokens
 
 DEFAULT_MAX_CONTEXT_TOKENS = 4000
 def build_context(search_results: list[SearchResult],
-                   token_budget: int = DEFAULT_MAX_CONTEXT_TOKENS) -> ContextBuilderResult:
+                   token_budget: int = DEFAULT_MAX_CONTEXT_TOKENS,
+                   ordering_strategy = "relevance_desc") -> ContextBuilderResult:
     """
     So we are building this to prepare the context string for the LLM result generation
     """
     
-    ordered_search_results = order_context_chunks(search_results, "relevance_desc")
+    ordered_search_results = order_context_chunks(search_results, ordering_strategy)
     context_parts: list[str] = []
     sources: list[ContextSource] = []
 
