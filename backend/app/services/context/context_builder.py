@@ -1,5 +1,6 @@
 from app.schemas.context import ContextSource, ContextBuilderResult
 from app.schemas.search import SearchResult
+from app.services.context.context_ordering import order_context_chunks
 
 from app.services.context.token_counter import count_tokens
 
@@ -7,18 +8,14 @@ DEFAULT_MAX_CONTEXT_TOKENS = 4000
 def build_context(search_results: list[SearchResult],
                    token_budget: int = DEFAULT_MAX_CONTEXT_TOKENS) -> ContextBuilderResult:
     """
-    So we;re building this to prepare the context string for the LLM result geenration
-    
-    :param search_results: Description
-    :type search_results: list[SearchResult]
-    :return: Description
-    :rtype: ContextBuilderResult
+    So we are building this to prepare the context string for the LLM result generation
     """
-
+    
+    ordered_search_results = order_context_chunks(search_results, "relevance_desc")
     context_parts: list[str] = []
     sources: list[ContextSource] = []
 
-    for result in search_results:
+    for result in ordered_search_results:
         content = result.content.strip()
 
         if not content:
