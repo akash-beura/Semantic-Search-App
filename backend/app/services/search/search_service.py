@@ -1,11 +1,9 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from uuid import UUID
-
+from app.services.context.deduplication import remove_semantic_duplicates
 from app.models import Document, DocumentChunkRecord
-
 from app.schemas.search import SearchResult
-
 from app.services.embeddings.embeeding_service import (
     EMBEDDING_MODEL,
     generate_embedding
@@ -58,6 +56,8 @@ def semantic_search(db: Session, query: str, top_k:int = 5,
     )
 
     rows = db.execute(statement).all()
+    if rows:
+        rows = remove_semantic_duplicates(rows, 0.75)
 
     results = []
     for chunk, document, distance in rows:
