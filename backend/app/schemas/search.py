@@ -11,11 +11,11 @@ class SearchRequest(BaseModel):
 class SearchResult(BaseModel):
     chunk_id: UUID
     document_id: UUID
-    chunk_index: int
     filename: str
-    title: str
+    chunk_index: int
     page_number: int | None = None
     source: str
+    title: str
     content: str
     cosine_distance: float
     cosine_similarity: float
