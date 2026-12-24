@@ -181,9 +181,6 @@ def process_document(
         source=source,
     )
 
-    for chunk in document_chunks:
-        print(f"{chunk.chunk_index} - {chunk.source} - {chunk.page_number}")
-
     return document_chunks
 
 def calculate_extraction_details(extracted_pages):

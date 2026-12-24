@@ -17,7 +17,6 @@ class SearchResult(BaseModel):
     page_number: int | None = None
     source: str
     content: str
-
     cosine_distance: float
     cosine_similarity: float
 
