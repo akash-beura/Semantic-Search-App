@@ -1,5 +1,6 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from uuid import UUID
+from app.schemas.search import SearchRequest
 
 class ContextSource(BaseModel):
     chunk_id: UUID
@@ -26,3 +27,5 @@ class ContextBuilderResult(BaseModel):
     stats: ContextStats
 
 
+class RAGRetrieveRequest(SearchRequest):
+    token_budget: int = Field(default=4000, ge=1)
