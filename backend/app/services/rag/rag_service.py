@@ -23,6 +23,9 @@ def generate_rag_answer(
     page_number: int | None = None,
     source: str | None = None,
     token_budget: int = 4000,
+    temperature: float = 0.2,
+    top_p: float = 0.9,
+    generation_top_k: int = 40,
     ordering_strategy: OrderingStrategy = "relevance_desc",
 ) -> dict[str, object]:
 
@@ -57,8 +60,12 @@ def generate_rag_answer(
     )
 
     # Step 4: Generate the answer
-    answer = generate_response(messages)
-
+    answer = generate_response(
+        messages=messages,
+        temperature=temperature,
+        top_p=top_p,
+        top_k=generation_top_k,
+    )
     # Step 5: Return answer and retrieval metadata
     return {
         "answer": answer,
