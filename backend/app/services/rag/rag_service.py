@@ -3,7 +3,6 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from app.schemas.context import ContextStats
 from app.services.context.context_ordering import OrderingStrategy
 from app.services.rag.retrieval_service import retrieve_context
 from app.services.rag.prompt_builder import build_rag_messages
