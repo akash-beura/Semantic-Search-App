@@ -1,3 +1,6 @@
+import os
+
+os.environ.setdefault("TRANSFORMERS_NO_ADVISORY_WARNINGS", "1")
 from transformers import AutoTokenizer
 
 TOKENIZER_NAME = "Qwen/Qwen2.5-7B-Instruct"

@@ -8,32 +8,60 @@
 </head>
 <body>
   <main>
-    <h1>DevDocs Finder</h1>
+    <header>
+      <h1>DevDocs Finder</h1>
+      <p>Search your technical documents by meaning, not just keywords.</p>
+    </header>
 
-    <section>
+    <section class="card">
       <h2>Upload a document</h2>
       <form id="upload-form">
-        <input id="file" type="file" accept=".pdf,.docx,.txt" required>
+        <label class="dropzone">
+          <input id="file" type="file" accept=".pdf,.docx,.txt" required>
+          <strong id="file-name">Drop a file here, or click to browse</strong>
+          <span>PDF, DOCX or TXT, up to 10 MB</span>
+        </label>
         <button>Upload</button>
       </form>
-      <p class="hint">PDF, DOCX or TXT, up to 10 MB.</p>
-      <p id="upload-status" role="status"></p>
+      <p id="upload-status" class="status" role="status"></p>
     </section>
 
-    <section>
+    <section class="card">
       <h2>Search</h2>
       <form id="search-form">
-        <input id="query" type="search" placeholder="Ask a question about your documents" maxlength="2000" required>
-        <button>Search</button>
-        <fieldset>
-          <label>Results <input id="top-k" type="number" min="1" max="50" value="5" required></label>
-          <label>Page <input id="page-number" type="number" min="1" placeholder="any"></label>
-          <label>Filename <input id="source" type="text" placeholder="exact name, or blank"></label>
-        </fieldset>
+        <div class="modes" role="radiogroup" aria-label="Result type">
+          <label><input type="radio" name="mode" value="search" checked> Passages</label>
+          <label><input type="radio" name="mode" value="rag"> RAG context</label>
+        </div>
+        <div class="search-bar">
+          <input id="query" type="search" aria-label="Question" placeholder="Ask a question about your documents" maxlength="2000" required>
+          <button>Search</button>
+        </div>
+        <div class="filters">
+          <label>Results (top_k)
+            <input id="top-k" type="number" min="1" max="50" value="5" required>
+          </label>
+          <label>Page number
+            <input id="page-number" type="number" min="1" placeholder="Any">
+          </label>
+          <label>Filename (source)
+            <input id="source" type="text" placeholder="Exact name">
+          </label>
+          <label class="wide">Document ID
+            <input id="document-id" type="text" placeholder="Any document"
+                   pattern="\s*[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\s*"
+                   title="A document ID such as 123e4567-e89b-12d3-a456-426614174000">
+          </label>
+          <label id="budget-field" hidden>Token budget
+            <input id="token-budget" type="number" min="1" value="4000" required disabled>
+          </label>
+        </div>
+        <p class="hint">Only the question is required. Blank filters match everything.</p>
       </form>
-      <p id="search-status" role="status"></p>
-      <ol id="results"></ol>
     </section>
+
+    <p id="search-status" class="status" role="status"></p>
+    <ol id="results"></ol>
   </main>
   <script src="/app.js"></script>
 </body>
