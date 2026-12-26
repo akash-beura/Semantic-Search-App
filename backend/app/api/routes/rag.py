@@ -2,7 +2,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.schemas.context import ContextBuilderResult
+from app.schemas.rag import RAGAnswerResponse
 from app.schemas.rag import RAGRetrieveRequest
 
 from app.services.rag.retrieval_service import retrieve_context
@@ -14,7 +14,7 @@ router = APIRouter(
     tags=["RAGs"]
 )
 
-@router.post("/retrieve", response_model=ContextBuilderResult)
+@router.post("/retrieve", response_model=RAGAnswerResponse)
 def retrieve_rag_context(
     request: RAGRetrieveRequest,
     db: Session = Depends(get_db)
