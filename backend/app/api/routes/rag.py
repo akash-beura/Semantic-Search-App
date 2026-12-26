@@ -72,6 +72,9 @@ def generate_rag_response(
             page_number=request.page_number,
             source=request.source,
             token_budget=request.token_budget,
+            temperature=request.temperature,
+            top_p=request.top_p,
+            generation_top_k=request.generation_top_k,
         )
     except Exception as exc:
         logger.exception("Failed to generate RAG answer")
