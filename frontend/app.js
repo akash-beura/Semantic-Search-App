@@ -24,7 +24,7 @@ function onSubmit(form, status, pending, action) {
     event.preventDefault();
     const button = form.querySelector("button");
     button.disabled = true;
-    setStatus(status, pending);
+    setStatus(status, typeof pending === "function" ? pending() : pending);
     try {
       await action();
     } catch (error) {
@@ -114,23 +114,23 @@ function documentButton(documentId) {
   return button;
 }
 
-function renderContext(body) {
-  const stats = body.stats;
-  const item = document.createElement("li");
-  const copy = element("button", "Copy context", "link");
-  copy.type = "button";
-  copy.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(body.context);
-    copy.textContent = "Copied";
-  });
-  item.append(
-    element("h3", "Context"),
-    element("p", `${stats.included_chunks} of ${stats.retrieved_chunks} chunks · ${stats.context_tokens} of ${stats.token_budget} tokens (${stats.budget_utilization}%) · ${stats.skipped_token_budget} over budget · ${stats.skipped_empty_chunks} empty`, "meta"),
-    element("p", body.context || "Nothing to include.", "content"),
-  );
-  if (body.context) item.append(copy);
+function statsLine(stats) {
+  return element("p", `${stats.included_chunks} of ${stats.retrieved_chunks} chunks · ${stats.context_tokens} of ${stats.token_budget} tokens (${stats.budget_utilization}%) · ${stats.skipped_token_budget} over budget · ${stats.skipped_empty_chunks} empty`, "meta");
+}
 
-  const sources = body.sources.map((source, index) => {
+function copyButton(label, text) {
+  const button = element("button", label, "link");
+  button.type = "button";
+  button.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(text);
+    button.textContent = "Copied";
+  });
+  return button;
+}
+
+// Numbered to match the [Chunk N] labels in the context sent to the model
+function renderSources(sources) {
+  return sources.map((source, index) => {
     const entry = document.createElement("li");
     const page = source.page_number ? ` · page ${source.page_number}` : "";
     entry.append(
@@ -140,25 +140,55 @@ function renderContext(body) {
     );
     return entry;
   });
-  return [item, ...sources];
 }
 
-const isRag = () => $('input[name="mode"]:checked').value === "rag";
+function renderContext(body) {
+  const item = document.createElement("li");
+  item.append(
+    element("h3", "Context"),
+    statsLine(body.stats),
+    element("p", body.context || "Nothing to include.", "content"),
+  );
+  if (body.context) item.append(copyButton("Copy context", body.context));
+  return [item, ...renderSources(body.sources)];
+}
 
-// The token budget only applies to RAG retrieval
+function renderAnswer(body) {
+  const item = document.createElement("li");
+  item.append(element("h3", "Answer"), statsLine(body.stats));
+  if (body.generation_skipped) {
+    item.append(element("p", "No usable context was retrieved, so the model was not called.", "meta"));
+  }
+  item.append(element("p", body.answer, "content"), copyButton("Copy answer", body.answer));
+  return [item, ...renderSources(body.sources)];
+}
+
+const selectedMode = () => $('input[name="mode"]:checked').value;
+
+// Fields outside the selected mode are hidden, and disabled so they are not validated
+function showModeFields() {
+  for (const field of document.querySelectorAll("[data-modes]")) {
+    const active = field.dataset.modes.split(" ").includes(selectedMode());
+    field.hidden = !active;
+    field.querySelector("input").disabled = !active;
+  }
+}
+
 for (const radio of document.querySelectorAll('input[name="mode"]')) {
   radio.addEventListener("change", () => {
-    $("#budget-field").hidden = !isRag();
-    $("#token-budget").disabled = !isRag();
+    showModeFields();
     $("#results").replaceChildren();
     setStatus(searchStatus, "");
   });
 }
+// The browser may restore a previously selected mode on reload
+showModeFields();
 
 const searchStatus = $("#search-status");
-onSubmit($("#search-form"), searchStatus, "Searching…", async () => {
+const searchPending = () => selectedMode() === "answer" ? "Generating answer… this can take a while." : "Searching…";
+onSubmit($("#search-form"), searchStatus, searchPending, async () => {
   $("#results").replaceChildren();
-  const rag = isRag();
+  const mode = selectedMode();
   const payload = {
     query: $("#query").value,
     top_k: Number($("#top-k").value),
@@ -166,20 +196,29 @@ onSubmit($("#search-form"), searchStatus, "Searching…", async () => {
     page_number: Number($("#page-number").value) || null,
     source: $("#source").value.trim() || null,
   };
-  if (rag) payload.token_budget = Number($("#token-budget").value);
+  if (mode !== "search") payload.token_budget = Number($("#token-budget").value);
+  if (mode === "answer") {
+    payload.temperature = Number($("#temperature").value);
+    payload.top_p = Number($("#top-p").value);
+    payload.generation_top_k = Number($("#generation-top-k").value);
+  }
 
-  const body = await request(rag ? "/rag/retrieve" : "/documents/search", {
+  const url = { search: "/documents/search", rag: "/rag/retrieve", answer: "/rag/answer" }[mode];
+  const body = await request(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
 
-  if (rag) {
-    $("#results").replaceChildren(...renderContext(body));
-    setStatus(searchStatus, `${body.total_chunks} source(s)`);
-  } else {
+  // The mode was switched while waiting, so this response is no longer wanted
+  if (mode !== selectedMode()) return;
+
+  if (mode === "search") {
     $("#results").replaceChildren(...body.results.map(renderResult));
     hideUnneededToggles();
     setStatus(searchStatus, body.total_results ? `${body.total_results} result(s)` : "No matching passages.");
+  } else {
+    $("#results").replaceChildren(...(mode === "rag" ? renderContext(body) : renderAnswer(body)));
+    setStatus(searchStatus, `${body.sources.length} source(s)`);
   }
 });
