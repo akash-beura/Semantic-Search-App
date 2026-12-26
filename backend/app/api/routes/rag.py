@@ -23,6 +23,12 @@ def retrieve_rag_context(
 ):
     query = request.query.strip()
 
+    if not query:
+        raise HTTPException(
+            status_code=422,
+            detail="Query must not be blank"
+        )
+
     try:
         return retrieve_context(
             db=db,
@@ -33,5 +39,9 @@ def retrieve_rag_context(
             source=request.source,
             token_budget=request.token_budget,
         )
-    except Exception as ex:
-        logger.exception("Failed to Retrieve RAG Context")
+    except Exception as exc:
+        logger.exception("Failed to retrieve RAG context")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to retrieve RAG context"
+        ) from exc

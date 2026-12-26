@@ -10,6 +10,8 @@ def build_context(search_results: list[SearchResult],
     """
     So we are building this to prepare the context string for the LLM result generation
     """
+    if token_budget < 1:
+        raise ValueError("Token budget must be greater than zero")
     
     ordered_search_results = order_context_chunks(search_results, ordering_strategy)
     context_parts: list[str] = []
@@ -19,8 +21,7 @@ def build_context(search_results: list[SearchResult],
     context_tokens = 0
     for result in ordered_search_results:
         content = result.content.strip()
-        
-
+    
         if not content:
             skipped_empty_chunks += 1
             continue
