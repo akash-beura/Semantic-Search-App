@@ -110,7 +110,7 @@ def search_documents(request: SearchRequest, db: Session = Depends(get_db)):
             db = db,
             query=query,
             top_k=request.top_k,
-            document_id=request.document_id
+            document_id=request.document_id,
             page_number=request.page_number,
             source=request.source
         )
@@ -180,9 +180,6 @@ def process_document(
         document_id=document_id,
         source=source,
     )
-
-    for chunk in document_chunks:
-        print(f"{chunk.chunk_index} - {chunk.source} - {chunk.page_number}")
 
     return document_chunks
 
