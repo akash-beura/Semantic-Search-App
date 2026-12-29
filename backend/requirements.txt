@@ -13,3 +13,4 @@ ollama
 python-docx
 numpy
 transformers
+rank-bm25

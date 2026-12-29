@@ -8,7 +8,7 @@ class SearchRequest(BaseModel):
     page_number: int | None = Field(default=None, ge=1)
     source: str | None = Field(default=None, min_length=1)
 
-class SearchResult(BaseModel):
+class SearchResultBase(BaseModel):
     chunk_id: UUID
     document_id: UUID
     filename: str
@@ -17,8 +17,13 @@ class SearchResult(BaseModel):
     source: str
     title: str
     content: str
+
+class SearchResult(SearchResultBase):
     cosine_distance: float
     cosine_similarity: float
+
+class BM25SearchResult(SearchResultBase):
+    bm25_score: float
 
 class SearchResponse(BaseModel):
     query: str

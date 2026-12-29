@@ -20,21 +20,7 @@ def semantic_search(db: Session, query: str, top_k:int = 5,
         DocumentChunkRecord.embedding_model == EMBEDDING_MODEL
     ]
 
-    if document_id is not None:
-        filters.append(
-            DocumentChunkRecord.document_id == document_id
-        )
-    if page_number is not None:
-        filters.append(
-            DocumentChunkRecord.chunk_metadata["page_number"].as_integer()
-            == page_number
-        )
-
-    if source is not None:
-        filters.append(
-            DocumentChunkRecord.chunk_metadata["source"].as_string()
-            == source
-        )
+    add_filters(document_id, page_number, source, filters)
 
     similarity_threshold = 0.70
 
@@ -79,3 +65,20 @@ def semantic_search(db: Session, query: str, top_k:int = 5,
             )
         )
     return results
+
+def add_filters(document_id, page_number, source, filters):
+    if document_id is not None:
+        filters.append(
+            DocumentChunkRecord.document_id == document_id
+        )
+    if page_number is not None:
+        filters.append(
+            DocumentChunkRecord.chunk_metadata["page_number"].as_integer()
+            == page_number
+        )
+
+    if source is not None:
+        filters.append(
+            DocumentChunkRecord.chunk_metadata["source"].as_string()
+            == source
+        )
