@@ -34,3 +34,13 @@ class BM25SearchResponse(BaseModel):
     query: str
     total_results: int
     results: list[BM25SearchResult]
+
+class HybridCandidate(SearchResultBase):
+
+    cosine_distance: float | None = None
+    cosine_similarity: float | None = None
+
+    bm25_score: float | None = None
+
+    semantic_rank: int | None = None
+    bm25_rank: int | None = None
