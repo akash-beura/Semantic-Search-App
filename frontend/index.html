@@ -10,68 +10,75 @@
   <main>
     <header>
       <h1>DevDocs Finder</h1>
-      <p>Search your technical documents by meaning, not just keywords.</p>
+      <p>Find passages and answers in your technical documents.</p>
     </header>
 
-    <section class="card">
-      <h2>Upload a document</h2>
-      <form id="upload-form">
-        <label class="dropzone">
-          <input id="file" type="file" accept=".pdf,.docx,.txt" required>
-          <strong id="file-name">Drop a file here, or click to browse</strong>
-          <span>PDF, DOCX or TXT, up to 10 MB</span>
-        </label>
-        <button>Upload</button>
-      </form>
-      <p id="upload-status" class="status" role="status"></p>
-    </section>
+    <div class="workspace">
+      <section class="card search-card">
+        <h2>Search documents</h2>
+        <form id="search-form">
+          <div class="modes" role="radiogroup" aria-label="Result type">
+            <label><input type="radio" name="mode" value="search" checked> Semantic</label>
+            <label><input type="radio" name="mode" value="bm25"> Keyword</label>
+            <label><input type="radio" name="mode" value="rag"> RAG context</label>
+            <label><input type="radio" name="mode" value="answer"> Answer</label>
+          </div>
+          <div class="search-bar">
+            <input id="query" type="search" aria-label="Search query" placeholder="Search by meaning or topic" maxlength="2000" required>
+            <button>Search</button>
+          </div>
+          <details id="search-options" open>
+            <summary>Search options</summary>
+            <div class="filters">
+              <label>Results (top_k)
+                <input id="top-k" type="number" min="1" max="50" value="5" required>
+              </label>
+              <label>Page number
+                <input id="page-number" type="number" min="1" placeholder="Any">
+              </label>
+              <label>Filename (source)
+                <input id="source" type="text" placeholder="Exact name">
+              </label>
+              <label class="wide">Document ID
+                <input id="document-id" type="text" placeholder="Any document"
+                       pattern="\s*[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\s*"
+                       title="A document ID such as 123e4567-e89b-12d3-a456-426614174000">
+              </label>
+              <label data-modes="rag answer" hidden>Token budget
+                <input id="token-budget" type="number" min="1" value="4000" required disabled>
+              </label>
+              <label data-modes="answer" hidden>Temperature (0–2)
+                <input id="temperature" type="number" min="0" max="2" step="any" value="0.2" required disabled>
+              </label>
+              <label data-modes="answer" hidden>Top-p (0–1]
+                <input id="top-p" type="number" min="0.01" max="1" step="any" value="0.9" required disabled>
+              </label>
+              <label data-modes="answer" hidden>Sampling top_k
+                <input id="generation-top-k" type="number" min="1" value="40" required disabled>
+              </label>
+            </div>
+          </details>
+        </form>
+      </section>
 
-    <section class="card">
-      <h2>Search</h2>
-      <form id="search-form">
-        <div class="modes" role="radiogroup" aria-label="Result type">
-          <label><input type="radio" name="mode" value="search" checked> Passages</label>
-          <label><input type="radio" name="mode" value="rag"> RAG context</label>
-          <label><input type="radio" name="mode" value="answer"> Answer</label>
-        </div>
-        <div class="search-bar">
-          <input id="query" type="search" aria-label="Question" placeholder="Ask a question about your documents" maxlength="2000" required>
-          <button>Search</button>
-        </div>
-        <div class="filters">
-          <label>Results (top_k)
-            <input id="top-k" type="number" min="1" max="50" value="5" required>
-          </label>
-          <label>Page number
-            <input id="page-number" type="number" min="1" placeholder="Any">
-          </label>
-          <label>Filename (source)
-            <input id="source" type="text" placeholder="Exact name">
-          </label>
-          <label class="wide">Document ID
-            <input id="document-id" type="text" placeholder="Any document"
-                   pattern="\s*[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\s*"
-                   title="A document ID such as 123e4567-e89b-12d3-a456-426614174000">
-          </label>
-          <label data-modes="rag answer" hidden>Token budget
-            <input id="token-budget" type="number" min="1" value="4000" required disabled>
-          </label>
-          <label data-modes="answer" hidden>Temperature (0–2)
-            <input id="temperature" type="number" min="0" max="2" step="any" value="0.2" required disabled>
-          </label>
-          <label data-modes="answer" hidden>Top-p (0–1]
-            <input id="top-p" type="number" min="0.01" max="1" step="any" value="0.9" required disabled>
-          </label>
-          <label data-modes="answer" hidden>Sampling top_k
-            <input id="generation-top-k" type="number" min="1" value="40" required disabled>
-          </label>
-        </div>
-        <p class="hint">Only the question is required. Blank filters match everything.</p>
-      </form>
-    </section>
+      <section class="search-results" aria-label="Search results">
+        <p id="search-status" class="status" role="status"></p>
+        <ol id="results"></ol>
+      </section>
 
-    <p id="search-status" class="status" role="status"></p>
-    <ol id="results"></ol>
+      <section class="card upload-card">
+        <h2>Upload a document</h2>
+        <form id="upload-form">
+          <label class="dropzone">
+            <input id="file" type="file" accept=".pdf,.docx,.txt" required>
+            <strong id="file-name">Drop a file here, or click to browse</strong>
+            <span>PDF, DOCX or TXT, up to 10 MB</span>
+          </label>
+          <button>Upload document</button>
+        </form>
+        <p id="upload-status" class="status" role="status"></p>
+      </section>
+    </div>
   </main>
   <script src="/app.js"></script>
 </body>

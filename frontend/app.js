@@ -23,6 +23,7 @@ function onSubmit(form, status, pending, action) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = form.querySelector("button");
+    if (button.disabled) return;
     button.disabled = true;
     setStatus(status, typeof pending === "function" ? pending() : pending);
     try {
@@ -53,11 +54,11 @@ function renderResult(result) {
     element("p", `${page}Chunk ${result.chunk_index}`, "meta"),
   );
 
-  const meter = document.createElement("meter");
-  meter.max = 1;
-  meter.value = result.cosine_similarity;
-  const score = element("div", `Similarity ${result.cosine_similarity.toFixed(3)}`, "score");
-  score.append(meter);
+  const isKeyword = typeof result.bm25_score === "number";
+  const scoreText = isKeyword
+    ? `BM25 ${result.bm25_score.toFixed(3)}`
+    : `Similarity ${result.cosine_similarity.toFixed(3)}`;
+  const score = element("div", scoreText, "score");
 
   const head = element("div", "", "result-head");
   head.append(title, score);
@@ -108,6 +109,7 @@ function documentButton(documentId) {
   const button = element("button", "Search only this document", "link");
   button.type = "button";
   button.addEventListener("click", () => {
+    $("#search-options").open = true;
     $("#document-id").value = documentId;
     $("#query").focus();
   });
@@ -164,9 +166,17 @@ function renderAnswer(body) {
 }
 
 const selectedMode = () => $('input[name="mode"]:checked').value;
+const searchModes = {
+  search: { url: "/documents/search", placeholder: "Search by meaning or topic" },
+  bm25: { url: "/documents/search/bm25", placeholder: "Search for keywords or technical terms" },
+  rag: { url: "/rag/retrieve", placeholder: "Enter a topic to retrieve context" },
+  answer: { url: "/rag/answer", placeholder: "Ask a question about your documents" },
+};
+let modeRevision = 0;
 
 // Fields outside the selected mode are hidden, and disabled so they are not validated
 function showModeFields() {
+  $("#query").placeholder = searchModes[selectedMode()].placeholder;
   for (const field of document.querySelectorAll("[data-modes]")) {
     const active = field.dataset.modes.split(" ").includes(selectedMode());
     field.hidden = !active;
@@ -176,6 +186,7 @@ function showModeFields() {
 
 for (const radio of document.querySelectorAll('input[name="mode"]')) {
   radio.addEventListener("change", () => {
+    modeRevision += 1;
     showModeFields();
     $("#results").replaceChildren();
     setStatus(searchStatus, "");
@@ -185,10 +196,17 @@ for (const radio of document.querySelectorAll('input[name="mode"]')) {
 showModeFields();
 
 const searchStatus = $("#search-status");
+const searchOptions = $("#search-options");
+searchOptions.addEventListener("invalid", () => {
+  searchOptions.open = true;
+}, true);
+
 const searchPending = () => selectedMode() === "answer" ? "Generating answer… this can take a while." : "Searching…";
 onSubmit($("#search-form"), searchStatus, searchPending, async () => {
   $("#results").replaceChildren();
   const mode = selectedMode();
+  const revision = modeRevision;
+  const isPassageSearch = mode === "search" || mode === "bm25";
   const payload = {
     query: $("#query").value,
     top_k: Number($("#top-k").value),
@@ -196,24 +214,29 @@ onSubmit($("#search-form"), searchStatus, searchPending, async () => {
     page_number: Number($("#page-number").value) || null,
     source: $("#source").value.trim() || null,
   };
-  if (mode !== "search") payload.token_budget = Number($("#token-budget").value);
+  if (!isPassageSearch) payload.token_budget = Number($("#token-budget").value);
   if (mode === "answer") {
     payload.temperature = Number($("#temperature").value);
     payload.top_p = Number($("#top-p").value);
     payload.generation_top_k = Number($("#generation-top-k").value);
   }
 
-  const url = { search: "/documents/search", rag: "/rag/retrieve", answer: "/rag/answer" }[mode];
-  const body = await request(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+  let body;
+  try {
+    body = await request(searchModes[mode].url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    if (revision === modeRevision) throw error;
+    return;
+  }
 
   // The mode was switched while waiting, so this response is no longer wanted
-  if (mode !== selectedMode()) return;
+  if (revision !== modeRevision) return;
 
-  if (mode === "search") {
+  if (isPassageSearch) {
     $("#results").replaceChildren(...body.results.map(renderResult));
     hideUnneededToggles();
     setStatus(searchStatus, body.total_results ? `${body.total_results} result(s)` : "No matching passages.");

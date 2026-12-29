@@ -96,6 +96,7 @@ These settings are in the code:
 |---|---|---|
 | `POST` | `/documents/upload` | Upload and index a document |
 | `POST` | `/documents/search` | Search the indexed documents |
+| `POST` | `/documents/search/bm25` | Rank chunks by keyword match. Accepts the same request fields as `/documents/search` and returns `bm25_score` for each result. |
 | `GET` | `/health` | Check that the API is running |
 | `GET` | `/health/db` | Check the database connection |
 | `GET` | `/health/pgvector` | Check that pgvector is enabled |
