@@ -29,3 +29,8 @@ class SearchResponse(BaseModel):
     query: str
     total_results: int
     results: list[SearchResult]
+
+class BM25SearchResponse(BaseModel):
+    query: str
+    total_results: int
+    results: list[BM25SearchResult]

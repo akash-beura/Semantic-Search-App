@@ -3,7 +3,7 @@ import logging
 
 import aiofiles
 from app.exceptions.extraction_exceptions import DocumentExtractionError
-from app.schemas.documents import DocumentChunk, ExtractedPage
+from app.schemas.documents import DocumentChunk
 from sqlalchemy.orm import Session
 from app.database import get_db
 from pathlib import Path
@@ -21,8 +21,9 @@ from app.services.cleaners.text_cleaner import clean_text
 from app.services.chunkers.chunk_service import create_document_chunks
 from app.services.embeddings.embeeding_service import embed_document_chunks_batch
 from app.services.persistence.persistence_service import persist_document
-from app.schemas.search import SearchRequest, SearchResponse
+from app.schemas.search import SearchRequest, SearchResponse, BM25SearchResponse
 from app.services.search.search_service import semantic_search
+from app.services.search.bm25_search_service import bm25_search
 
 logger = logging.getLogger(__name__)
 
@@ -126,6 +127,37 @@ def search_documents(request: SearchRequest, db: Session = Depends(get_db)):
         total_results=len(result),
         results=result,
     )
+
+def search_documents_bm25(request: SearchRequest, db: Session = Depends(get_db)):
+    query = request.query.strip()
+    if not query:
+        raise HTTPException(
+            status_code=422,
+            detail="Query must not be blank"
+        )
+    try:
+        results = bm25_search(
+            db=db,
+            query=query,
+            top_k=request.top_k,
+            document_id=request.document_id,
+            page_number=request.page_number,
+            source=request.source
+        )
+
+    except Exception as exc:
+        logger.exception("BM25 search failed")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to perform BM25 search"
+        ) from exc
+
+    return BM25SearchResponse(
+        query=query,
+        total_results=len(results),
+        results=results
+    )
+
 
 async def validate_upload(file: UploadFile) -> str:
     """Validate the extension, MIME type and signature. Return the extension."""

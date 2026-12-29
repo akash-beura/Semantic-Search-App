@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.models import Document, DocumentChunkRecord
 from app.schemas.search import BM25SearchResult
 
-def search(db: Session, query: str, top_k: int = 5,
+def bm25_search(db: Session, query: str, top_k: int = 5,
            document_id: UUID | None = None,
            page_number: int | None = None,
            source: str | None = None) -> list[BM25SearchResult]:
@@ -45,7 +45,7 @@ def search(db: Session, query: str, top_k: int = 5,
     
     # 5. Rank the chunks with BM25
     ranked_chunks = fetch_ranked_chunk(query, top_k, rows)
-    
+
     # 6. Convert ranked chunks to search results
     results = []
 
