@@ -13,7 +13,7 @@ def bm25_search(db: Session, query: str, top_k: int = 5,
            document_id: UUID | None = None,
            page_number: int | None = None,
            source: str | None = None) -> list[BM25SearchResult]:
-    
+
     # 1. Add any requested filters
     filters = []
     add_filters(document_id, page_number, source, filters)
@@ -42,7 +42,7 @@ def bm25_search(db: Session, query: str, top_k: int = 5,
     # 4. Return early if no chunks match
     if not rows:
         return []
-    
+
     # 5. Rank the chunks with BM25
     ranked_chunks = fetch_ranked_chunk(query, top_k, rows)
 
@@ -116,7 +116,7 @@ def rank_chunks(contents: list[str],
     # 2. Return early if ranking has no usable input
     if not any(corpus) or not query_tokens or top_k <= 0:
         return []
-    
+
     # 3. Build the BM25 index
     bm25 = BM25Okapi(corpus)
 

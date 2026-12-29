@@ -128,6 +128,8 @@ def search_documents(request: SearchRequest, db: Session = Depends(get_db)):
         results=result,
     )
 
+
+@router.post("/search/bm25", response_model=BM25SearchResponse)
 def search_documents_bm25(request: SearchRequest, db: Session = Depends(get_db)):
     query = request.query.strip()
     if not query:
