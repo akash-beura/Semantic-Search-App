@@ -169,7 +169,7 @@ function renderAnswer(body) {
   return [item, ...renderSources(body.sources)];
 }
 
-const selectedMode = () => $('input[name="mode"]:checked').value;
+const selectedMode = () => $('input[name="mode"]:checked')?.value;
 const searchModes = {
   search: { url: "/documents/search", placeholder: "Search by meaning or topic" },
   bm25: { url: "/documents/search/bm25", placeholder: "Search for keywords or technical terms" },
@@ -181,9 +181,10 @@ let modeRevision = 0;
 
 // Fields outside the selected mode are hidden, and disabled so they are not validated
 function showModeFields() {
-  $("#query").placeholder = searchModes[selectedMode()].placeholder;
+  const mode = selectedMode();
+  $("#query").placeholder = searchModes[mode]?.placeholder ?? "Search your documents";
   for (const field of document.querySelectorAll("[data-modes]")) {
-    const active = field.dataset.modes.split(" ").includes(selectedMode());
+    const active = field.dataset.modes.split(" ").includes(mode);
     field.hidden = !active;
     field.querySelector("input").disabled = !active;
   }
@@ -210,6 +211,8 @@ const searchPending = () => selectedMode() === "answer" ? "Generating answer… 
 onSubmit($("#search-form"), searchStatus, searchPending, async () => {
   $("#results").replaceChildren();
   const mode = selectedMode();
+  const config = searchModes[mode];
+  if (!config) throw new Error("Select an available search mode and try again.");
   const revision = modeRevision;
   const isPassageSearch = mode === "search" || mode === "bm25" || mode === "hybrid";
   const payload = {
@@ -228,7 +231,7 @@ onSubmit($("#search-form"), searchStatus, searchPending, async () => {
 
   let body;
   try {
-    body = await request(searchModes[mode].url, {
+    body = await request(config.url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
