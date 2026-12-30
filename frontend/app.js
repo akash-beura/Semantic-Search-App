@@ -54,10 +54,14 @@ function renderResult(result) {
     element("p", `${page}Chunk ${result.chunk_index}`, "meta"),
   );
 
-  const isKeyword = typeof result.bm25_score === "number";
-  const scoreText = isKeyword
-    ? `BM25 ${result.bm25_score.toFixed(3)}`
-    : `Similarity ${result.cosine_similarity.toFixed(3)}`;
+  let scoreText;
+  if (typeof result.rrf_score === "number") {
+    scoreText = `RRF ${result.rrf_score.toFixed(5)}`;
+  } else if (typeof result.bm25_score === "number") {
+    scoreText = `BM25 ${result.bm25_score.toFixed(3)}`;
+  } else {
+    scoreText = `Similarity ${result.cosine_similarity.toFixed(3)}`;
+  }
   const score = element("div", scoreText, "score");
 
   const head = element("div", "", "result-head");
@@ -169,6 +173,7 @@ const selectedMode = () => $('input[name="mode"]:checked').value;
 const searchModes = {
   search: { url: "/documents/search", placeholder: "Search by meaning or topic" },
   bm25: { url: "/documents/search/bm25", placeholder: "Search for keywords or technical terms" },
+  hybrid: { url: "/documents/search/hybrid", placeholder: "Search by meaning and keywords" },
   rag: { url: "/rag/retrieve", placeholder: "Enter a topic to retrieve context" },
   answer: { url: "/rag/answer", placeholder: "Ask a question about your documents" },
 };
@@ -206,7 +211,7 @@ onSubmit($("#search-form"), searchStatus, searchPending, async () => {
   $("#results").replaceChildren();
   const mode = selectedMode();
   const revision = modeRevision;
-  const isPassageSearch = mode === "search" || mode === "bm25";
+  const isPassageSearch = mode === "search" || mode === "bm25" || mode === "hybrid";
   const payload = {
     query: $("#query").value,
     top_k: Number($("#top-k").value),
