@@ -18,23 +18,28 @@ class SearchResultBase(BaseModel):
     title: str
     content: str
 
+##from DBRecord -> DTO: pgvector flow
 class SearchResult(SearchResultBase):
     cosine_distance: float
     cosine_similarity: float
 
+##from DBRecord -> DTO: bm25 flow
 class BM25SearchResult(SearchResultBase):
     bm25_score: float
 
+## api response from search endpoint
 class SearchResponse(BaseModel):
     query: str
     total_results: int
     results: list[SearchResult]
 
+## api response from bm25 endpoit
 class BM25SearchResponse(BaseModel):
     query: str
     total_results: int
     results: list[BM25SearchResult]
 
+## mapped response from db to HybridDTO(bm25 and semantic combined)
 class HybridCandidate(SearchResultBase):
 
     cosine_distance: float | None = None
@@ -44,3 +49,13 @@ class HybridCandidate(SearchResultBase):
 
     semantic_rank: int | None = None
     bm25_rank: int | None = None
+
+##response from rrf service...
+class HybridSearchResult(HybridCandidate):
+    rrf_score: float
+
+##final response from api
+class HybridSearchResponse(BaseModel):
+    query: str
+    total_results: int
+    results: list[HybridSearchResult]
