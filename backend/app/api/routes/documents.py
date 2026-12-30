@@ -21,9 +21,10 @@ from app.services.cleaners.text_cleaner import clean_text
 from app.services.chunkers.chunk_service import create_document_chunks
 from app.services.embeddings.embeeding_service import embed_document_chunks_batch
 from app.services.persistence.persistence_service import persist_document
-from app.schemas.search import SearchRequest, SearchResponse, BM25SearchResponse
+from app.schemas.search import SearchRequest, SearchResponse, BM25SearchResponse, HybridSearchResponse
 from app.services.search.search_service import semantic_search
 from app.services.search.bm25_search_service import bm25_search
+from app.services.search.hybrid_search_service import hybrid_search
 
 logger = logging.getLogger(__name__)
 
@@ -243,3 +244,44 @@ async def upload_file_in_chunks_and_get_size(file, temp_path):
                     )
             await destination.write(chunk)
     return total_size
+
+@router.post(
+    "/search/hybrid",
+    response_model=HybridSearchResponse
+)
+def search_documents_hybrid(
+    request: SearchRequest,
+    db: Session = Depends(get_db)
+):
+
+    query = request.query.strip()
+
+    if not query:
+        raise HTTPException(
+            status_code=422,
+            detail="Query must not be blank"
+        )
+
+    try:
+        results = hybrid_search(
+            db=db,
+            query=query,
+            top_k=request.top_k,
+            document_id=request.document_id,
+            page_number=request.page_number,
+            source=request.source
+        )
+
+    except Exception as exc:
+        logger.exception("Hybrid search failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to perform hybrid search"
+        ) from exc
+
+    return HybridSearchResponse(
+        query=query,
+        total_results=len(results),
+        results=results
+    )

@@ -27,7 +27,7 @@ def reciprocal_rank_fusion(candidates: list[HybridCandidate],
     results = []
 
     for candidate in candidates:
-        score = calculate_rrf_score = calculate_rrf_score(candidate, k)
+        score = calculate_rrf_score(candidate, k)
         results.append(HybridSearchResult(
             **candidate.model_dump(),
             rrf_score=score
