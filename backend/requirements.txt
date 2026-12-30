@@ -14,3 +14,4 @@ python-docx
 numpy
 transformers
 rank-bm25
+sentence-transformers
