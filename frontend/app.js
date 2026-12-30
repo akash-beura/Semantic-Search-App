@@ -139,15 +139,20 @@ function renderSources(sources) {
   return sources.map((source, index) => {
     const entry = document.createElement("li");
     const page = source.page_number ? ` · page ${source.page_number}` : "";
+    const rank = typeof source.original_rank === "number" && typeof source.reranking_rank === "number"
+      ? ` · rank ${source.original_rank} → ${source.reranking_rank}`
+      : "";
     const scoreLabel =
-      typeof source.rrf_score === "number"
-        ? `RRF ${source.rrf_score.toFixed(6)}`
-        : typeof source.cosine_similarity === "number"
-          ? `Similarity ${source.cosine_similarity.toFixed(3)}`
-          : "Score unavailable";
+      typeof source.reranking_score === "number"
+        ? `Rerank ${source.reranking_score.toFixed(3)}`
+        : typeof source.rrf_score === "number"
+          ? `RRF ${source.rrf_score.toFixed(6)}`
+          : typeof source.cosine_similarity === "number"
+            ? `Similarity ${source.cosine_similarity.toFixed(3)}`
+            : "Score unavailable";
     entry.append(
       element("h3", `[Chunk ${index + 1}] ${source.filename}`),
-      element("p", `${scoreLabel}${page} · chunk ${source.chunk_index}`, "meta"),
+      element("p", `${scoreLabel}${rank}${page} · chunk ${source.chunk_index}`, "meta"),
       documentButton(source.document_id),
     );
     return entry;
@@ -194,7 +199,13 @@ function showModeFields() {
     field.hidden = !active;
     field.querySelector("input").disabled = !active;
   }
+  const rerank = $("#enable-reranking");
+  $("#reranking-top-n").disabled = rerank.disabled || !rerank.checked;
+  $("#reranking-top-n").max = $("#top-k").value;
 }
+
+$("#enable-reranking").addEventListener("change", showModeFields);
+$("#top-k").addEventListener("input", showModeFields);
 
 for (const radio of document.querySelectorAll('input[name="mode"]')) {
   radio.addEventListener("change", () => {
@@ -228,7 +239,13 @@ onSubmit($("#search-form"), searchStatus, searchPending, async () => {
     page_number: Number($("#page-number").value) || null,
     source: $("#source").value.trim() || null,
   };
-  if (!isPassageSearch) payload.token_budget = Number($("#token-budget").value);
+  if (!isPassageSearch) {
+    payload.token_budget = Number($("#token-budget").value);
+    payload.enable_reranking = $("#enable-reranking").checked;
+    if (payload.enable_reranking) {
+      payload.reranking_top_n = Number($("#reranking-top-n").value) || Math.min(5, payload.top_k);
+    }
+  }
   if (mode === "answer") {
     payload.temperature = Number($("#temperature").value);
     payload.top_p = Number($("#top-p").value);

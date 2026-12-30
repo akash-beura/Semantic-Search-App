@@ -48,6 +48,12 @@
               <label data-modes="rag answer" hidden>Token budget
                 <input id="token-budget" type="number" min="1" value="4000" required disabled>
               </label>
+              <label data-modes="rag answer" hidden>
+                <span><input id="enable-reranking" type="checkbox" checked disabled> Rerank passages</span>
+              </label>
+              <label data-modes="rag answer" hidden>Passages after reranking
+                <input id="reranking-top-n" type="number" min="1" max="5" placeholder="Auto" disabled>
+              </label>
               <label data-modes="answer" hidden>Temperature (0–2)
                 <input id="temperature" type="number" min="0" max="2" step="any" value="0.2" required disabled>
               </label>
@@ -81,6 +87,6 @@
       </section>
     </div>
   </main>
-  <script src="/app.js?v=hybrid-search"></script>
+  <script src="/app.js?v=rag-reranking"></script>
 </body>
 </html>

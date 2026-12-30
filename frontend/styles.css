@@ -86,6 +86,7 @@ summary { cursor: pointer; width: fit-content; font-size: .875rem; font-weight: 
 .filters label { display: flex; flex-direction: column; gap: .3rem; }
 .filters label[hidden] { display: none; }
 .filters input { width: 100%; font-size: .9rem; color: var(--text); }
+.filters input[type="checkbox"] { width: auto; accent-color: var(--accent); }
 .filters .wide { grid-column: 1 / -1; }
 
 #upload-form { display: grid; gap: .75rem; }
