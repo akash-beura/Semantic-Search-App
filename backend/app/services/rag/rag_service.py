@@ -27,6 +27,8 @@ def generate_rag_answer(
     top_p: float = 0.9,
     generation_top_k: int = 40,
     ordering_strategy: OrderingStrategy = "relevance_desc",
+    enable_reranking: bool = True,
+    reranking_top_n: int = 5
 ) -> dict[str, object]:
 
     if not question or not question.strip():
@@ -42,6 +44,8 @@ def generate_rag_answer(
         source=source,
         token_budget=token_budget,
         ordering_strategy=ordering_strategy,
+        enable_reranking=enable_reranking,
+        reranking_top_n=reranking_top_n
     )
 
     # Step 2: Check whether usable context exists

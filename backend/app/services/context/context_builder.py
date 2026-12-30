@@ -50,7 +50,7 @@ def build_context(search_results: Sequence[RankedSearchResult],
                 rrf_score=getattr(result, "rrf_score", None),
                 reranking_score=getattr(result, "reranking_score", None),
                 original_rank=getattr(result, "original_rank", None),
-                reranking_rank=(result, "reranking_rank", None)
+                reranking_rank=getattr(result, "reranking_rank", None)
             )
         )
 

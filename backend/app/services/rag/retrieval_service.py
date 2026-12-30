@@ -19,26 +19,21 @@ from app.services.context.context_ordering import OrderingStrategy
 
 
 
-def retrieve_context(
-        db: Session,
-        query: str,
-        top_k: int = 5,
-        document_id: UUID | None = None,
-        page_number: int | None = None,
-        source: str | None = None,
-        token_budget: int = DEFAULT_MAX_CONTEXT_TOKENS,
-        ordering_strategy: OrderingStrategy = "relevance_desc",
-        enable_reranking: bool = True,
-        reranking_candidate_k: int = 20
-) -> ContextBuilderResult:
-    
-    retrieval_limit = (
-        max(reranking_candidate_k, top_k)
-        if enable_reranking
-        else top_k
-    )
 
-    # 1. retrieve the relevant chunks using hybrid search
+def retrieve_context(
+    db: Session,
+    query: str,
+    top_k: int = 5,
+    document_id: UUID | None = None,
+    page_number: int | None = None,
+    source: str | None = None,
+    token_budget: int = DEFAULT_MAX_CONTEXT_TOKENS,
+    ordering_strategy: OrderingStrategy = "relevance_desc",
+    enable_reranking: bool = True,
+    reranking_top_n: int = 5
+) -> ContextBuilderResult:
+
+    # 1. Hybrid retrieval
     search_results = hybrid_search(
         db=db,
         query=query,
@@ -51,14 +46,18 @@ def retrieve_context(
     ranked_results: list[RankedSearchResult] = list(
         search_results
     )
-   
+
+    # 2. Reranking
     if enable_reranking and search_results:
+
         reranker = get_reranking_service()
+
         reranked_chunks = reranker.rerank(
             query=query,
             chunks=search_results,
-            top_n=top_k
+            top_n=reranking_top_n
         )
+
         ranked_results = [
             RerankedSearchResult(
                 **result.chunk.model_dump(),
@@ -68,12 +67,10 @@ def retrieve_context(
             )
             for result in reranked_chunks
         ]
-    
-    #2. buold context
-    context_result = build_context(
+
+    # 3. Context construction
+    return build_context(
         search_results=ranked_results,
         token_budget=token_budget,
         ordering_strategy=ordering_strategy
     )
-
-    return context_result
