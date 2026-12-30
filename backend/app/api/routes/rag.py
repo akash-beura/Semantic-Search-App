@@ -41,6 +41,8 @@ def retrieve_rag_context(
             page_number=request.page_number,
             source=request.source,
             token_budget=request.token_budget,
+            enable_reranking=request.enable_reranking,
+            reranking_candidate_k=request.reranking_top_n
         )
     except Exception as exc:
         logger.exception("Failed to retrieve RAG context")

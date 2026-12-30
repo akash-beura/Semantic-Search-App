@@ -65,5 +65,14 @@ class HybridSearchResponse(BaseModel):
     query: str
     total_results: int
     results: list[HybridSearchResult]
-
+    
 RankedSearchResult = SearchResult | HybridSearchResult
+
+class RerankedSearchResult(HybridSearchResult):
+    original_rank: int
+    reranking_score: float
+    reranking_rank: int
+
+    @property
+    def relevance_score(self) -> float:
+        return self.reranking_score

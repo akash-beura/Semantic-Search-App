@@ -9,9 +9,12 @@ class ContextSource(BaseModel):
     chunk_index: int
     page_number: int | None = None
     source: str
-    
+
     cosine_similarity: float | None = None
     rrf_score: float | None = None
+    reranking_score: float | None = None
+    original_rank: int | None = None
+    reranking_rank: int | None = None
 
 ## Chunk counts and token budget usage from the context builder
 class ContextStats(BaseModel):
