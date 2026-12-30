@@ -1,6 +1,7 @@
 from typing import Protocol, TypeVar
 from sentence_transformers import CrossEncoder
 from app.schemas.reranking_models import RerankedChunk
+from functools import lru_cache
 
 import asyncio
 
@@ -72,6 +73,10 @@ class RerankingService:
                 start=1
             )
         ]
+
+@lru_cache(maxsize=1)
+def get_reranking_service() -> RerankingService:
+    return RerankingService()
 
 """
 Produces something like below:-
