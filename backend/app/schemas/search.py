@@ -22,7 +22,10 @@ class SearchResultBase(BaseModel):
 class SearchResult(SearchResultBase):
     cosine_distance: float
     cosine_similarity: float
-
+    @property
+    def relevance_score(self) -> float:
+        return self.cosine_similarity
+    
 ##from DBRecord -> DTO: bm25 flow
 class BM25SearchResult(SearchResultBase):
     bm25_score: float
@@ -53,9 +56,14 @@ class HybridCandidate(SearchResultBase):
 ##response from rrf service...
 class HybridSearchResult(HybridCandidate):
     rrf_score: float
+    @property
+    def relevance_score(self) -> float:
+        return self.rrf_score
 
 ##final response from api
 class HybridSearchResponse(BaseModel):
     query: str
     total_results: int
     results: list[HybridSearchResult]
+
+RankedSearchResult = SearchResult | HybridSearchResult

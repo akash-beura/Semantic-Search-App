@@ -1,10 +1,11 @@
 from app.schemas.context import ContextSource, ContextBuilderResult, ContextStats
-from app.schemas.search import SearchResult
+from app.schemas.search import SearchResult, RankedSearchResult
 from app.services.context.context_ordering import order_context_chunks, OrderingStrategy
 from app.services.context.token_counter import count_tokens
+from collections.abc import Sequence
 
 DEFAULT_MAX_CONTEXT_TOKENS = 4000
-def build_context(search_results: list[SearchResult],
+def build_context(search_results: Sequence[RankedSearchResult],
                    token_budget: int = DEFAULT_MAX_CONTEXT_TOKENS,
                    ordering_strategy: OrderingStrategy = "relevance_desc") -> ContextBuilderResult:
     """
@@ -46,6 +47,7 @@ def build_context(search_results: list[SearchResult],
                 page_number=result.page_number,
                 source=result.source,
                 cosine_similarity=result.cosine_similarity,
+                rrf_score=getattr(result, "rrf_score", None)
             )
         )
 

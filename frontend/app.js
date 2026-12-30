@@ -139,9 +139,15 @@ function renderSources(sources) {
   return sources.map((source, index) => {
     const entry = document.createElement("li");
     const page = source.page_number ? ` · page ${source.page_number}` : "";
+    const scoreLabel =
+      typeof source.rrf_score === "number"
+        ? `RRF ${source.rrf_score.toFixed(6)}`
+        : typeof source.cosine_similarity === "number"
+          ? `Similarity ${source.cosine_similarity.toFixed(3)}`
+          : "Score unavailable";
     entry.append(
       element("h3", `[Chunk ${index + 1}] ${source.filename}`),
-      element("p", `Similarity ${source.cosine_similarity.toFixed(3)}${page} · chunk ${source.chunk_index}`, "meta"),
+      element("p", `${scoreLabel}${page} · chunk ${source.chunk_index}`, "meta"),
       documentButton(source.document_id),
     );
     return entry;
